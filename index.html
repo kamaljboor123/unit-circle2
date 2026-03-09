@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>دائرة الوحدة - مع بطاقات تعليمية</title>
+    <style>
+        body {
+            margin: 0;
+            background: #0a0c0e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Cairo', sans-serif;
+        }
+        .container {
+            width: 100%;
+            max-width: 900px;
+            padding: 10px;
+        }
+        h1 {
+            color: #00ccff;
+            text-align: center;
+            margin: 10px 0;
+            font-size: 1.8rem;
+            text-shadow: 0 0 10px #00ccff;
+        }
+        .dual-canvas {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+        .canvas-container {
+            flex: 1;
+            min-width: 300px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        .canvas-label {
+            color: white;
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        .simple-label {
+            color: #aabbcc;
+        }
+        .advanced-label {
+            color: #00ccff;
+        }
+        canvas {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1/1;
+            display: block;
+            margin: 0 auto;
+            background: #0a0c0e;
+            border-radius: 50%;
+            touch-action: none;
+            box-shadow: 0 0 20px rgba(0, 180, 255, 0.2);
+            border: 1px solid #334455;
+        }
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 5px;
+        }
+        input[type=range] {
+            flex: 1;
+            height: 4px;
+            -webkit-appearance: none;
+            background: linear-gradient(90deg, #00ccff, #aa00ff);
+            border-radius: 2px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 50%;
+            border: 2px solid #00ccff;
+            box-shadow: 0 0 15px #00ccff;
+        }
+        .degree-label {
+            color: #00ccff;
+            font-weight: bold;
+            min-width: 50px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+        .input-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #1a1e24;
+            padding: 10px 15px;
+            border-radius: 50px;
+            border: 1px solid #334455;
+        }
+        .input-container label {
+            color: #aabbcc;
+            font-size: 1rem;
+        }
+        #angleInput {
+            background: #0f1217;
+            border: 1px solid #00ccff;
+            color: #00ccff;
+            font-size: 1.2rem;
+            padding: 8px 15px;
+            border-radius: 30px;
+            width: 80px;
+            text-align: center;
+            font-family: 'Cairo', monospace;
+            font-weight: bold;
+        }
+        .apply-btn {
+            background: #00ccff;
+            border: none;
+            color: #0a0c0e;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .apply-btn:hover {
+            background: #00aacc;
+            box-shadow: 0 0 15px #00ccff;
+        }
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            background: #1a1e24;
+            border: 1px solid #00ccff;
+            color: #00ccff;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Cairo', sans-serif;
+        }
+        .action-btn:hover {
+            background: #00ccff;
+            color: #0a0c0e;
+            box-shadow: 0 0 15px #00ccff;
+        }
+        .action-btn.stop {
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+        }
+        .action-btn.stop:hover {
+            background: #ff6b6b;
+            color: #0a0c0e;
+        }
+        .reset-btn {
+            background: #00ccff;
+            border: none;
+            color: #0a0c0e;
+            font-weight: bold;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px #00ccff;
+        }
+        .reset-btn:hover {
+            background: #00aacc;
+            transform: scale(1.05);
+        }
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #1a1e24;
+            padding: 8px 15px;
+            border-radius: 30px;
+            border: 1px solid #334455;
+        }
+        .speed-control label {
+            color: #aabbcc;
+        }
+        #speedSlider {
+            width: 100px;
+        }
+        .info-bar {
+            background: #1a1e24;
+            border-radius: 30px;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 10px;
+            border: 1px solid #334455;
+            margin-top: 15px;
+        }
+        .info-item {
+            color: #aabbcc;
+            font-size: 1rem;
+        }
+        .info-item span {
+            color: #00ccff;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        /* بطاقات تعليمية */
+        .cards-section {
+            margin-top: 30px;
+        }
+        .cards-title {
+            color: #00ccff;
+            font-size: 1.4rem;
+            text-align: center;
+            margin-bottom: 15px;
+            text-shadow: 0 0 8px #00ccff;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            padding: 10px 0;
+        }
+        .card {
+            background: #1a1e24;
+            border: 1px solid #334455;
+            border-radius: 20px;
+            padding: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: #00ccff;
+            box-shadow: 0 0 20px rgba(0, 204, 255, 0.3);
+        }
+        .card-question {
+            color: #00ccff;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .card-question::before {
+            content: "❓";
+            font-size: 1.2rem;
+        }
+        .card-answer {
+            color: #aabbcc;
+            font-size: 1rem;
+            line-height: 1.6;
+            padding-right: 25px;
+            border-right: 2px solid #334455;
+        }
+        .card-answer.show {
+            color: #ffffff;
+        }
+        .card-answer .math {
+            color: #00ccff;
+            font-weight: bold;
+            background: #0f1217;
+            padding: 2px 6px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ دائرة الوحدة - تعلم بالمشاهدة والبطاقات ⚡</h1>
+        
+        <div class="dual-canvas">
+            <div class="canvas-container">
+                <div class="canvas-label simple-label">🔵 الدائرة البسيطة (المثلث)</div>
+                <canvas id="simpleCircle" width="400" height="400"></canvas>
+            </div>
+            <div class="canvas-container">
+                <div class="canvas-label advanced-label">🔷 الدائرة المتطورة (العدادات)</div>
+                <canvas id="advancedCircle" width="400" height="400"></canvas>
+            </div>
+        </div>
+
+        <!-- شريط المعلومات -->
+        <div class="info-bar">
+            <div class="info-item">الربع: <span id="quadrant">I</span></div>
+            <div class="info-item">الحالية: <span id="currentAngleDisplay">0°</span></div>
+            <div class="info-item">المستهدفة: <span id="targetAngleDisplay">0°</span></div>
+            <div class="info-item">الحالة: <span id="statusText">متوقف</span></div>
+        </div>
+
+        <!-- عناصر التحكم -->
+        <div class="controls">
+            <div class="slider-container">
+                <span class="degree-label">0°</span>
+                <input type="range" id="angleSlider" min="0" max="360" value="0" step="0.1">
+                <span class="degree-label">360°</span>
+            </div>
+            
+            <div class="input-container">
+                <label for="angleInput">الزاوية المستهدفة:</label>
+                <input type="number" id="angleInput" min="0" max="360" step="any" value="0">
+                <button class="apply-btn" id="applyAngleBtn">تطبيق</button>
+            </div>
+
+            <div class="button-container">
+                <button class="action-btn" id="startRotationBtn">▶ بدء الدوران</button>
+                <button class="action-btn stop" id="stopRotationBtn">⏹ إيقاف</button>
+                <button class="action-btn" id="randomAngleBtn">🎲 عشوائي</button>
+                <button class="reset-btn" id="resetToZeroBtn">↺ عودة إلى الصفر</button>
+            </div>
+
+            <div class="speed-control">
+                <label>سرعة الدوران:</label>
+                <input type="range" id="speedSlider" min="0.1" max="1.5" value="0.5" step="0.1">
+                <span id="speedValue" style="color:#00ccff; min-width:40px;">0.5</span>
+                <span style="color:#aabbcc;">°/إطار</span>
+            </div>
+        </div>
+
+        <!-- بطاقات تعليمية -->
+        <div class="cards-section">
+            <div class="cards-title">📚 بطاقات تعليمية - دائرة الوحدة</div>
+            <div class="cards-grid" id="cardsGrid">
+                <div class="card" onclick="toggleCard(this)">
+                    <div class="card-question">ما هي إحداثيات النقطة على دائرة الوحدة عند الزاوية <span class="math">90°</span> (أو <span class="math">π/2</span>)؟</div>
+                    <div class="card-answer">الإحداثيات هي <span class="math">(0, 1)</span> مما يعني أن <span class="math">cos 90° = 0</span> و <span class="math">sin 90° = 1</span>.</div>
+                </div>
+                
+                <div class="card" onclick="toggleCard(this)">
+                    <div class="card-question">ما هو تعريف دائرة الوحدة في المستوى الديكارتي؟</div>
+                    <div class="card-answer">هي دائرة مركزها نقطة الأصل <span class="math">(0,0)</span> ونصف قطرها يساوي <span class="math">1</span>.</div>
+                </div>
+                
+                <div class="card" onclick="toggleCard(this)">
+                    <div class="card-question">ما هي المعادلة الرياضية التي تمثل دائرة الوحدة؟</div>
+                    <div class="card-answer">المعادلة هي <span class="math">x² + y² = 1</span> حيث تمثل <span class="math">x</span> و <span class="math">y</span> إحداثيات أي نقطة على محيطها.</div>
+                </div>
+                
+                <div class="card" onclick="toggleCard(this)">
+                    <div class="card-question">ماذا تمثل الإحداثيات <span class="math">(x, y)</span> لنقطة على دائرة الوحدة بدلالة الزاوية <span class="math">θ</span>؟</div>
+                    <div class="card-answer">الإحداثيات هي <span class="math">(cos θ, sin θ)</span> حيث تمثل <span class="math">x</span> جيب التمام و <span class="math">y</span> الجيب.</div>
+                </div>
+                
+                <div class="card" onclick="toggleCard(this)">
+                    <div class="card-question">ما هي المتطابقة المثلثية الأساسية المشتقة من نظرية فيثاغورس في دائرة الوحدة؟</div>
+                    <div class="card-answer">المتطابقة هي <span class="math">cos² θ + sin² θ = 1</span> لأي زاوية <span class="math">θ</span>.</div>
+                </div>
+                
+                <div class="card" onclick="toggleCard(this)">
+                    <div class="card-question">ما هي قيمة جيب التمام والجيب عند الزاوية <span class="math">180°</span> (أو <span class="math">π</span>)؟</div>
+                    <div class="card-answer">قيمة <span class="math">cos 180° = -1</span> وقيمة <span class="math">sin 180° = 0</span>.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // دالة لإظهار/إخفاء الإجابة عند النقر على البطاقة
+        function toggleCard(card) {
+            const answer = card.querySelector('.card-answer');
+            if (answer.style.display === 'none' || answer.style.display === '') {
+                answer.style.display = 'block';
+            } else {
+                answer.style.display = 'none';
+            }
+        }
+
+        // إخفاء جميع الإجابات مبدئياً
+        document.addEventListener('DOMContentLoaded', function() {
+            const answers = document.querySelectorAll('.card-answer');
+            answers.forEach(answer => {
+                answer.style.display = 'none';
+            });
+        });
+
+        const simpleCanvas = document.getElementById('simpleCircle');
+        const advancedCanvas = document.getElementById('advancedCircle');
+        const simpleCtx = simpleCanvas.getContext('2d');
+        const advancedCtx = advancedCanvas.getContext('2d');
+        
+        // عناصر التحكم
+        const slider = document.getElementById('angleSlider');
+        const angleInput = document.getElementById('angleInput');
+        const applyBtn = document.getElementById('applyAngleBtn');
+        const startBtn = document.getElementById('startRotationBtn');
+        const stopBtn = document.getElementById('stopRotationBtn');
+        const randomBtn = document.getElementById('randomAngleBtn');
+        const resetToZeroBtn = document.getElementById('resetToZeroBtn');
+        const speedSlider = document.getElementById('speedSlider');
+        const speedValue = document.getElementById('speedValue');
+        
+        // عناصر العرض
+        const quadrantEl = document.getElementById('quadrant');
+        const currentAngleDisplay = document.getElementById('currentAngleDisplay');
+        const targetAngleDisplay = document.getElementById('targetAngleDisplay');
+        const statusText = document.getElementById('statusText');
+
+        // الثوابت
+        const size = 400;
+        const cx = 200, cy = 200;
+        const mainRadius = 150;
+        const outerMarkRadius = 185;
+
+        // المتغيرات
+        let currentAngle = 0;
+        let targetAngle = 0;
+        let isDragging = false;
+        let animationId = null;
+        let isRotating = false;
+
+        // تحديث السرعة
+        speedSlider.addEventListener('input', (e) => {
+            speedValue.textContent = parseFloat(e.target.value).toFixed(1);
+        });
+
+        function setRotationState(rotating) {
+            isRotating = rotating;
+            statusText.textContent = rotating ? 'يدور' : 'متوقف';
+        }
+
+        function smoothRotation() {
+            if (!isRotating) return;
+            
+            const speed = parseFloat(speedSlider.value);
+            
+            let diff = targetAngle - currentAngle;
+            
+            if (diff > 180) diff -= 360;
+            if (diff < -180) diff += 360;
+            
+            if (Math.abs(diff) < speed) {
+                currentAngle = targetAngle;
+                updateCurrentAngle(currentAngle);
+                setRotationState(false);
+                return;
+            }
+            
+            currentAngle += (diff > 0 ? speed : -speed);
+            
+            if (currentAngle < 0) currentAngle += 360;
+            if (currentAngle >= 360) currentAngle -= 360;
+            
+            updateCurrentAngle(currentAngle);
+            
+            animationId = requestAnimationFrame(smoothRotation);
+        }
+
+        function updateCurrentAngle(angle) {
+            currentAngle = angle;
+            slider.value = currentAngle;
+            currentAngleDisplay.textContent = currentAngle.toFixed(1) + '°';
+            
+            updateQuadrantInfo(currentAngle);
+            
+            drawSimpleCircle(currentAngle);
+            drawAdvancedCircle(currentAngle);
+        }
+
+        function updateQuadrantInfo(deg) {
+            if (deg >= 0 && deg < 90) quadrantEl.textContent = 'I';
+            else if (deg >= 90 && deg < 180) quadrantEl.textContent = 'II';
+            else if (deg >= 180 && deg < 270) quadrantEl.textContent = 'III';
+            else if (deg >= 270 && deg <= 360) quadrantEl.textContent = 'IV';
+        }
+
+        function setTargetAngle(angle) {
+            targetAngle = Math.min(360, Math.max(0, angle));
+            targetAngleDisplay.textContent = targetAngle.toFixed(1) + '°';
+            angleInput.value = targetAngle.toFixed(1);
+        }
+
+        function startRotation() {
+            if (isRotating) {
+                cancelAnimationFrame(animationId);
+            }
+            
+            if (Math.abs(targetAngle - currentAngle) < 0.1) {
+                return;
+            }
+            
+            setRotationState(true);
+            smoothRotation();
+        }
+
+        function stopRotation() {
+            if (isRotating) {
+                cancelAnimationFrame(animationId);
+                setRotationState(false);
+            }
+        }
+
+        function resetToZero() {
+            stopRotation();
+            setTargetAngle(0);
+            startRotation();
+        }
+
+        function getAngleFromPoint(x, y) {
+            const dx = x - cx;
+            const dy = cy - y;
+            let rad = Math.atan2(dy, dx);
+            if (rad < 0) rad += 2 * Math.PI;
+            return rad * 180 / Math.PI;
+        }
+
+        // رسم الدائرة البسيطة
+        function drawSimpleCircle(deg) {
+            simpleCtx.clearRect(0, 0, size, size);
+            simpleCtx.fillStyle = '#0a0c0e';
+            simpleCtx.fillRect(0, 0, size, size);
+
+            const rad = deg * Math.PI / 180;
+            const cosVal = Math.cos(rad);
+            const sinVal = Math.sin(rad);
+            
+            const pointX = cx + mainRadius * cosVal;
+            const pointY = cy - mainRadius * sinVal;
+            const footX = pointX;
+
+            simpleCtx.beginPath();
+            simpleCtx.strokeStyle = '#334455';
+            simpleCtx.lineWidth = 1.5;
+            simpleCtx.arc(cx, cy, mainRadius, 0, 2 * Math.PI);
+            simpleCtx.stroke();
+
+            simpleCtx.beginPath();
+            simpleCtx.strokeStyle = '#223344';
+            simpleCtx.lineWidth = 1;
+            simpleCtx.moveTo(30, cy); simpleCtx.lineTo(370, cy);
+            simpleCtx.moveTo(cx, 30); simpleCtx.lineTo(cx, 370);
+            simpleCtx.stroke();
+
+            simpleCtx.beginPath();
+            simpleCtx.strokeStyle = '#ffffff';
+            simpleCtx.lineWidth = 2;
+            simpleCtx.shadowColor = '#00ccff';
+            simpleCtx.shadowBlur = 10;
+            
+            simpleCtx.moveTo(cx, cy);
+            simpleCtx.lineTo(pointX, pointY);
+            simpleCtx.moveTo(cx, cy);
+            simpleCtx.lineTo(footX, cy);
+            simpleCtx.moveTo(footX, cy);
+            simpleCtx.lineTo(pointX, pointY);
+            simpleCtx.stroke();
+            
+            simpleCtx.beginPath();
+            simpleCtx.fillStyle = '#ffaa00';
+            simpleCtx.shadowBlur = 15;
+            simpleCtx.arc(pointX, pointY, 4, 0, 2*Math.PI);
+            simpleCtx.fill();
+            
+            simpleCtx.beginPath();
+            simpleCtx.fillStyle = '#ff3366';
+            simpleCtx.arc(cx, cy, 4, 0, 2*Math.PI);
+            simpleCtx.fill();
+            
+            simpleCtx.shadowBlur = 0;
+            
+            simpleCtx.font = 'bold 14px Cairo, Arial';
+            simpleCtx.fillStyle = '#aabbcc';
+            simpleCtx.fillText('sin', pointX + 10, (cy + pointY)/2);
+            simpleCtx.fillText('cos', (cx + footX)/2 - 30, cy - 10);
+        }
+
+        // رسم الدائرة المتطورة
+        function drawAdvancedCircle(deg) {
+            advancedCtx.clearRect(0, 0, size, size);
+            advancedCtx.fillStyle = '#0a0c0e';
+            advancedCtx.fillRect(0, 0, size, size);
+
+            const rad = deg * Math.PI / 180;
+            const cosVal = Math.cos(rad);
+            const sinVal = Math.sin(rad);
+            
+            const pointX = cx + mainRadius * cosVal;
+            const pointY = cy - mainRadius * sinVal;
+
+            advancedCtx.beginPath();
+            advancedCtx.strokeStyle = '#334455';
+            advancedCtx.lineWidth = 1.5;
+            advancedCtx.arc(cx, cy, mainRadius, 0, 2 * Math.PI);
+            advancedCtx.stroke();
+
+            advancedCtx.beginPath();
+            advancedCtx.strokeStyle = '#223344';
+            advancedCtx.lineWidth = 1;
+            advancedCtx.moveTo(30, cy); advancedCtx.lineTo(370, cy);
+            advancedCtx.moveTo(cx, 30); advancedCtx.lineTo(cx, 370);
+            advancedCtx.stroke();
+
+            for (let d = 0; d < 360; d+= 0.5) {
+                const r = d * Math.PI / 180;
+                const innerLength = (d % 1 === 0) ? 4 : 2;
+                const x1 = cx + (mainRadius - innerLength) * Math.cos(r);
+                const y1 = cy - (mainRadius - innerLength) * Math.sin(r);
+                const x2 = cx + (mainRadius + 2) * Math.cos(r);
+                const y2 = cy - (mainRadius + 2) * Math.sin(r);
+                
+                advancedCtx.beginPath();
+                advancedCtx.strokeStyle = (d % 5 === 0) ? '#445566' : '#2a3a4a';
+                advancedCtx.lineWidth = 0.4;
+                advancedCtx.moveTo(x1, y1);
+                advancedCtx.lineTo(x2, y2);
+                advancedCtx.stroke();
+            }
+
+            for (let d = 0; d <= 360; d += 10) {
+                const r = d * Math.PI / 180;
+                const startX = cx + mainRadius * Math.cos(r);
+                const startY = cy - mainRadius * Math.sin(r);
+                const endX = cx + outerMarkRadius * Math.cos(r);
+                const endY = cy - outerMarkRadius * Math.sin(r);
+
+                advancedCtx.beginPath();
+                advancedCtx.strokeStyle = (d % 30 === 0) ? '#556677' : '#334455';
+                advancedCtx.lineWidth = (d % 90 === 0) ? 1.2 : 0.6;
+                advancedCtx.moveTo(startX, startY);
+                advancedCtx.lineTo(endX, endY);
+                advancedCtx.stroke();
+
+                advancedCtx.font = (d % 30 === 0) ? 'bold 12px Cairo, Arial' : '10px Cairo, Arial';
+                advancedCtx.fillStyle = (d % 90 === 0) ? '#ffffff' : '#aabbcc';
+                advancedCtx.shadowColor = '#00ccff';
+                advancedCtx.shadowBlur = (d % 90 === 0) ? 8 : 3;
+                advancedCtx.textAlign = 'center';
+                advancedCtx.textBaseline = 'middle';
+                advancedCtx.fillText(d + '°', endX, endY);
+                advancedCtx.shadowBlur = 0;
+            }
+
+            for (let outerDeg = 0; outerDeg <= 360; outerDeg += 10) {
+                const r = outerDeg * Math.PI / 180;
+                let innerDeg;
+                if (outerDeg >= 0 && outerDeg <= 90) innerDeg = outerDeg;
+                else if (outerDeg > 90 && outerDeg <= 180) innerDeg = 180 - outerDeg;
+                else if (outerDeg > 180 && outerDeg <= 270) innerDeg = outerDeg - 180;
+                else if (outerDeg > 270 && outerDeg < 360) innerDeg = 360 - outerDeg;
+                else if (outerDeg === 360) innerDeg = 0;
+                else continue;
+
+                if (innerDeg % 10 === 0) {
+                    const xIn = cx + (mainRadius - 18) * Math.cos(r);
+                    const yIn = cy - (mainRadius - 18) * Math.sin(r);
+                    advancedCtx.font = 'bold 10px Cairo, Arial';
+                    advancedCtx.fillStyle = '#00ccff';
+                    advancedCtx.shadowColor = '#00ccff';
+                    advancedCtx.shadowBlur = 5;
+                    advancedCtx.fillText(innerDeg + '°', xIn, yIn);
+                    advancedCtx.shadowBlur = 0;
+                }
+            }
+
+            [0, 90, 180, 270, 360].forEach(d => {
+                const r = d * Math.PI / 180;
+                const x = cx + mainRadius * Math.cos(r);
+                const y = cy - mainRadius * Math.sin(r);
+                advancedCtx.beginPath();
+                advancedCtx.fillStyle = '#ffaa00';
+                advancedCtx.shadowColor = '#ffaa00';
+                advancedCtx.shadowBlur = 10;
+                advancedCtx.arc(x, y, 3, 0, 2*Math.PI);
+                advancedCtx.fill();
+                advancedCtx.shadowBlur = 0;
+            });
+
+            advancedCtx.beginPath();
+            advancedCtx.fillStyle = '#ff3366';
+            advancedCtx.shadowColor = '#ff3366';
+            advancedCtx.shadowBlur = 12;
+            advancedCtx.arc(cx, cy, 5, 0, 2*Math.PI);
+            advancedCtx.fill();
+            advancedCtx.shadowBlur = 0;
+
+            advancedCtx.setLineDash([4, 3]);
+            advancedCtx.lineWidth = 1.2;
+            advancedCtx.shadowColor = '#ffffff';
+            advancedCtx.shadowBlur = 8;
+            
+            advancedCtx.beginPath();
+            advancedCtx.strokeStyle = '#ffffff';
+            advancedCtx.moveTo(pointX, pointY);
+            advancedCtx.lineTo(pointX, cy);
+            advancedCtx.stroke();
+
+            advancedCtx.beginPath();
+            advancedCtx.moveTo(pointX, pointY);
+            advancedCtx.lineTo(cx, pointY);
+            advancedCtx.stroke();
+            advancedCtx.setLineDash([]);
+            advancedCtx.shadowBlur = 0;
+            
+            const handLength = mainRadius + 20;
+            const handX = cx + handLength * Math.cos(rad);
+            const handY = cy - handLength * Math.sin(rad);
+            const glowColor = getGlowColor(deg);
+            
+            advancedCtx.beginPath();
+            advancedCtx.strokeStyle = '#ffffff';
+            advancedCtx.lineWidth = 2.5;
+            advancedCtx.shadowColor = glowColor;
+            advancedCtx.shadowBlur = 20;
+            advancedCtx.moveTo(cx, cy);
+            advancedCtx.lineTo(handX, handY);
+            advancedCtx.stroke();
+            
+            advancedCtx.beginPath();
+            advancedCtx.fillStyle = '#ffffff';
+            advancedCtx.shadowBlur = 25;
+            advancedCtx.arc(handX, handY, 4, 0, 2*Math.PI);
+            advancedCtx.fill();
+            advancedCtx.shadowBlur = 0;
+            
+            drawEngravedBoxWithLabelTop(advancedCtx, cx, cy - 65, 'زاوية', deg, '#00ccff');
+            drawEngravedBoxWithLabelTop(advancedCtx, cx - 75, cy, 'sin', sinVal, '#ff6b6b');
+            drawEngravedBoxWithLabelTop(advancedCtx, cx + 75, cy, 'cos', cosVal, '#4ecdc4');
+            
+            let tanVal = (Math.abs(cosVal) < 0.001) ? '∞' : Math.tan(rad);
+            drawEngravedBoxWithLabelTop(advancedCtx, cx, cy + 65, 'tan', tanVal, '#ffd93d');
+
+            advancedCtx.font = '10px Cairo, Arial';
+            advancedCtx.fillStyle = '#778899';
+            advancedCtx.shadowBlur = 4;
+            advancedCtx.fillText(`(${cosVal.toFixed(2)},${sinVal.toFixed(2)})`, handX - 30, handY - 20);
+            advancedCtx.shadowBlur = 0;
+        }
+
+        function drawEngravedBoxWithLabelTop(ctx, x, y, label, value, labelColor) {
+            const valueStr = typeof value === 'number' ? value.toFixed(3) : value;
+            
+            ctx.font = 'bold 20px "Cairo", monospace';
+            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'left';
+            const textWidth = ctx.measureText(valueStr).width;
+            const boxWidth = textWidth + 16;
+            const boxHeight = 34;
+
+            const rectX = x - boxWidth / 2;
+            const rectY = y - boxHeight / 2;
+
+            ctx.fillStyle = '#0f1217';
+            ctx.fillRect(rectX, rectY, boxWidth, boxHeight);
+
+            ctx.save();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = '#1a1e24';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(rectX, rectY, boxWidth, boxHeight);
+
+            ctx.strokeStyle = '#2a2f38';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(rectX + 1, rectY + boxHeight - 1);
+            ctx.lineTo(rectX + 1, rectY + 1);
+            ctx.lineTo(rectX + boxWidth - 1, rectY + 1);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#050607';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(rectX + boxWidth - 1, rectY + 1);
+            ctx.lineTo(rectX + boxWidth - 1, rectY + boxHeight - 1);
+            ctx.lineTo(rectX + 1, rectY + boxHeight - 1);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = labelColor;
+            ctx.font = 'bold 20px "Cairo", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(valueStr, x, y);
+
+            ctx.fillStyle = labelColor;
+            ctx.font = 'bold 14px Cairo, Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(label, x, rectY - 3);
+        }
+
+        function getGlowColor(deg) {
+            if (deg >= 0 && deg < 90) return '#00ccff';
+            if (deg >= 90 && deg < 180) return '#ff6b6b';
+            if (deg >= 180 && deg < 270) return '#4ecdc4';
+            return '#ffd93d';
+        }
+
+        // أحداث التفاعل
+        function handleStart(e) { e.preventDefault(); isDragging = true; handleMove(e); }
+        function handleMove(e) {
+            if (!isDragging) return;
+            e.preventDefault();
+            
+            let clientX, clientY;
+            if (e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+
+            const rect = simpleCanvas.getBoundingClientRect();
+            if (clientX < rect.left || clientX > rect.right || clientY < rect.top || clientY > rect.bottom) return;
+
+            const scaleX = simpleCanvas.width / rect.width;
+            const scaleY = simpleCanvas.height / rect.height;
+            
+            const canvasX = (clientX - rect.left) * scaleX;
+            const canvasY = (clientY - rect.top) * scaleY;
+            
+            if (canvasX < 0 || canvasX > size || canvasY < 0 || canvasY > size) return;
+            
+            const newAngle = getAngleFromPoint(canvasX, canvasY);
+            
+            stopRotation();
+            setTargetAngle(newAngle);
+            updateCurrentAngle(newAngle);
+        }
+        function handleEnd(e) { e.preventDefault(); isDragging = false; }
+
+        simpleCanvas.addEventListener('mousedown', handleStart);
+        simpleCanvas.addEventListener('mousemove', handleMove);
+        simpleCanvas.addEventListener('mouseup', handleEnd);
+        simpleCanvas.addEventListener('mouseleave', handleEnd);
+        simpleCanvas.addEventListener('touchstart', handleStart);
+        simpleCanvas.addEventListener('touchmove', handleMove);
+        simpleCanvas.addEventListener('touchend', handleEnd);
+        simpleCanvas.addEventListener('touchcancel', handleEnd);
+
+        slider.addEventListener('input', (e) => {
+            stopRotation();
+            const val = parseFloat(e.target.value);
+            setTargetAngle(val);
+            updateCurrentAngle(val);
+        });
+
+        applyBtn.addEventListener('click', () => {
+            const val = parseFloat(angleInput.value);
+            if (!isNaN(val)) {
+                setTargetAngle(val);
+                startRotation();
+            }
+        });
+
+        startBtn.addEventListener('click', startRotation);
+        stopBtn.addEventListener('click', stopRotation);
+
+        randomBtn.addEventListener('click', () => {
+            stopRotation();
+            const random = Math.random() * 360;
+            setTargetAngle(random);
+            startRotation();
+        });
+
+        resetToZeroBtn.addEventListener('click', resetToZero);
+
+        setTargetAngle(0);
+        updateCurrentAngle(0);
+    </script>
+</body>
+</html>
